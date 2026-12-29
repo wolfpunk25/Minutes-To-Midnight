@@ -231,13 +231,22 @@ local function getItemDescription(item)
     return "I turn the object over in my hands, but learn nothing more from it."
 end
 
-local function getCompactInventoryText()
-    if #inventory == 0 then return "NOTHING" end
-    local names = {}
+local function getCarryingLines(maxWidth)
+    if #inventory == 0 then return { "CARRYING: NOTHING" } end
+    local lines = {}
+    local line = "CARRYING:"
     for i, item in ipairs(inventory) do
-        names[i] = (ITEM_DATA[item] and ITEM_DATA[item].short) or string.upper(item)
+        local name = (ITEM_DATA[item] and ITEM_DATA[item].short) or string.upper(item)
+        local candidate = line .. (i == 1 and " " or " / ") .. name
+        if gfx.getTextSize(candidate) > maxWidth then
+            lines[#lines + 1] = line
+            line = name
+        else
+            line = candidate
+        end
     end
-    return table.concat(names, " / ")
+    lines[#lines + 1] = line
+    return lines
 end
 
 -- Escape timer
@@ -1484,18 +1493,19 @@ local function drawRoom()
     gfx.setColor(gfx.kColorBlack)
 
     -- Keep possessions visible without letting them compete with the location.
-    local invText = getCompactInventoryText()
-    gfx.setClipRect(12, 36, 376, 18)
-    gfx.setColor(gfx.kColorBlack)
-    gfx.drawText("CARRYING: " .. invText, 12, 36)
-    gfx.clearClipRect()
-    gfx.drawLine(12, 58, 388, 58)
+    local carryingLines = getCarryingLines(376)
+    for i, line in ipairs(carryingLines) do
+        gfx.drawText(line, 12, 36 + (i - 1) * LINE_HEIGHT)
+    end
+    local dividerY = 58 + (#carryingLines - 1) * LINE_HEIGHT
+    gfx.drawLine(12, dividerY, 388, dividerY)
 
-    local descX, descY, descW, descH = 16, 64, 364, 100
+    local descX, descY, descW = 16, dividerY + 6, 364
+    local descH = 164 - descY
     local room = rooms[currentRoom]
     local _, computedMaxScroll = drawScrollableText(room.shownDescription or room.description, textScrollY, descX, descY, descW, descH, false)
     maxScroll = computedMaxScroll
-    if textScrollY < maxScroll then drawMoreIndicator(386, 152, gfx.kColorBlack) end
+    if textScrollY < maxScroll then drawMoreIndicator(386, descY + descH - 12, gfx.kColorBlack) end
 
     -- Draw options in two columns
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
