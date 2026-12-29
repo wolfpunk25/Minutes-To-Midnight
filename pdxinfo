@@ -1,0 +1,9 @@
+pdxversion=20706
+buildtime=807399068
+name=Minutes to Midnight
+author=Darren Hendley
+description=Escape the castle before midnight. A text adventure.
+bundleID=com.timeflight.minutestomidnight
+version=1.0
+imagePath=card.png
+buildNumber=1

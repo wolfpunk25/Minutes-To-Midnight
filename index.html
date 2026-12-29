@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minutes to Midnight</title>
+<link rel="stylesheet" href="web/style.css">
+<main>
+  <h1>Minutes to Midnight</h1>
+  <nav aria-label="Playtest">
+    <button id="play-tab" aria-controls="play" aria-pressed="true">Game</button>
+    <button id="feedback-tab" aria-controls="feedback" aria-pressed="false">Feedback</button>
+  </nav>
+  <section id="play" aria-label="Game">
+    <canvas id="game" width="400" height="240" aria-label="Minutes to Midnight game display"></canvas>
+    <p id="status" role="status">Loading game…</p>
+    <div class="controls" aria-label="Game controls">
+      <div class="dpad">
+        <button data-key="up" aria-label="Up">↑</button>
+        <button data-key="left" aria-label="Left">←</button>
+        <button data-key="down" aria-label="Down">↓</button>
+        <button data-key="right" aria-label="Right">→</button>
+      </div>
+      <div class="actions"><button data-key="b">B</button><button data-key="a">A</button></div>
+    </div>
+    <div class="crank">
+      <button data-turn="-36">Crank −</button>
+      <button data-turn="36">Crank +</button>
+    </div>
+    <p class="help">Use the direction pad to choose, A to select, and B to go back or open Options. Hold a crank button to scroll text or turn a dial. Saves stay in this browser.</p>
+  </section>
+  <section id="feedback" aria-label="Feedback" hidden>
+    <h2>Playtest feedback</h2>
+    <p>Feedback is public. Use a nickname if you prefer. GitHub sign-in is required to post.</p>
+    <form id="feedback-form">
+      <label>Name <input name="name" required maxlength="60" autocomplete="nickname"></label>
+      <label>Feedback <textarea name="feedback" required maxlength="2500" rows="5"></textarea></label>
+      <button type="submit">Continue to GitHub</button>
+    </form>
+    <h2>What testers are saying</h2>
+    <button id="refresh-feedback" type="button">Refresh feedback</button>
+    <p id="feedback-status" role="status"></p>
+    <div id="feedback-list"></div>
+    <p><a href="https://github.com/wolfpunk25/Minutes-To-Midnight/issues?q=is%3Aissue+%22%5BPlaytest%5D%22">View on GitHub</a></p>
+  </section>
+</main>
+<script defer src="web/vendor/fengari-web.js"></script>
+<script defer src="web/browser.js"></script>
