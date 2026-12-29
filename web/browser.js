@@ -47,7 +47,7 @@ function stroke() {
 }
 function report(error) {
   console.error(error);
-  status.textContent = "The game stopped: " + error.message;
+  status.textContent = "The game stopped: " + (error.message || String(error));
 }
 
 window.mtmHost = {
@@ -104,7 +104,7 @@ window.mtmHost = {
   },
   hasSound: path => sounds.has(path),
   newSound(path) {
-    if (!sounds.has(path)) return null;
+    if (!sounds.has(path)) return undefined;
     const audio = new Audio(path + ".wav");
     audio.preload = "auto";
     return {
@@ -123,8 +123,8 @@ window.mtmHost = {
     catch { return false; }
   },
   loadSave(name) {
-    try { return JSON.parse(localStorage.getItem("mtm:" + name)); }
-    catch { return null; }
+    try { return JSON.parse(localStorage.getItem("mtm:" + name)) ?? undefined; }
+    catch { return undefined; }
   },
   start(update, input, pause, resume) {
     sendButton = input;

@@ -119,6 +119,9 @@ function mtmStart()
         a = playdate.AButtonDown, b = playdate.BButtonDown, up = playdate.upButtonDown,
         down = playdate.downButtonDown, left = playdate.leftButtonDown, right = playdate.rightButtonDown
     }
-    host:start(function() playdate.update() end, function(key) buttons[key]() end,
+    host:start(function() playdate.update() end, function(_, key)
+        local button = buttons[key]
+        if button then button() end
+    end,
         function() playdate.gameWillPause() end, function() playdate.gameWillResume() end)
 end
