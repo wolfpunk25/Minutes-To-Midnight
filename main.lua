@@ -1771,6 +1771,56 @@ local function drawMapScreen()
     drawControlFooter("B: CLOSE MAP")
 end
 
+-- Pixel glyphs use the same drawing primitives on Playdate and in the browser.
+local INVENTORY_GLYPHS = {
+    key = {
+        ".###.......", "##.##......", "#...#......", "##.#######.",
+        ".#########.", "......#.#..", "......#.#..",
+    },
+    map = {
+        "....#...###", ".####.##..#", "#...##....#", "#.#.#..#..#",
+        "#...#.#...#", "#..##...###", "#...#.##...", "#####......",
+    },
+    lamp = {
+        ".....#.....", "....###....", "....###....", ".....#.....",
+        "..#######..", ".#.......#.", ".#########.", "...#####...",
+    },
+    book = {
+        ".########..", ".##.....##.", ".##.###.##.", ".##.....##.",
+        ".##.....##.", ".#########.", ".#.........", "..########.",
+    },
+    cross = {
+        "....###....", "....###....", ".#########.", ".#########.",
+        "....###....", "....###....", "....###....", "....###....",
+    },
+    tinderbox = {
+        "..#######..", ".#.......#.", "###########", "#....#....#",
+        "#...###...#", "#....#....#", "#.........#", "###########",
+    },
+    crest = {
+        "###########", "#.........#", "#...###...#", ".#..###..#.",
+        ".#..###..#.", "..#.....#..", "...#...#...", "....###....",
+    },
+    ["iron key"] = {
+        ".####......", "##..##.....", "#....#.....", "##..#######",
+        ".##########", ".......##.#", ".......##.#", ".......##..",
+    },
+    ["brass disc"] = {
+        "...#####...", "..#.....#..", ".#..###..#.", "#...#..#..#",
+        "#...#..#..#", ".#..###..#.", "..#.....#..", "...#####...",
+    },
+}
+
+local function drawInventoryGlyph(item, x, y)
+    local glyph = INVENTORY_GLYPHS[item]
+    if not glyph then return end
+    for row, pixels in ipairs(glyph) do
+        for first, after in pixels:gmatch("()#+()") do
+            gfx.fillRect(x + first - 1, y + row - 1, after - first, 1)
+        end
+    end
+end
+
 local function drawInventoryScreen()
     gfx.clear()
     gfx.setImageDrawMode(gfx.kDrawModeCopy)
@@ -1792,9 +1842,10 @@ local function drawInventoryScreen()
 
         for i, item in ipairs(inventory) do
             local y = 48 + (i - 1) * 24
-            local prefix = (i == selectedInventoryItem) and "> " or "  "
+            if i == selectedInventoryItem then gfx.drawText(">", 12, y) end
+            drawInventoryGlyph(item, 30, y + 5)
             local listName = (ITEM_DATA[item] and ITEM_DATA[item].short) or string.upper(item)
-            gfx.drawText(prefix .. listName, 12, y)
+            gfx.drawText(listName, 48, y)
         end
 
         local selectedItem = inventory[selectedInventoryItem]
