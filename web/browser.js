@@ -5,6 +5,9 @@ const ctx = canvas.getContext("2d", { alpha: false });
 const status = document.querySelector("#status");
 const audioButton = document.querySelector("#enable-audio");
 const blockedLoops = new Map();
+const uiSounds = ["option", "select", "dial-move", "dial-click", "crank-tick", "pickup"];
+const decodedSounds = new Map();
+let uiAudio;
 const images = new Map();
 const sounds = new Set();
 const colors = ["#171713", "#f3efe3"];
@@ -54,10 +57,63 @@ function report(error) {
 
 function retryAudio() {
   if (suspended) return;
+  if (uiAudio && uiAudio.state !== "running") uiAudio.resume().catch(() => {});
   for (const retry of [...blockedLoops.values()]) retry();
 }
 document.addEventListener("click", retryAudio, true);
 document.addEventListener("keydown", retryAudio, true);
+document.addEventListener("pointerup", retryAudio, true);
+
+async function preloadUiSounds() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try { uiAudio = new AudioContext({ latencyHint: "interactive" }); }
+  catch { return; }
+
+  await Promise.all(uiSounds.map(async name => {
+    const path = "assets/" + name;
+    if (!sounds.has(path)) return;
+    try {
+      const response = await fetchFile(path + ".wav");
+      const buffer = await uiAudio.decodeAudioData(await response.arrayBuffer());
+      decodedSounds.set(path, buffer);
+    } catch {
+      // Use the normal audio player for any clip that cannot be decoded.
+    }
+  }));
+}
+
+function makeUiPlayer(buffer) {
+  const gain = uiAudio.createGain();
+  gain.connect(uiAudio.destination);
+  let source;
+  function stop() {
+    if (!source) return;
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = undefined;
+  }
+  return {
+    play(count) {
+      stop();
+      const next = uiAudio.createBufferSource();
+      next.buffer = buffer;
+      next.loop = count === 0;
+      next.connect(gain);
+      next.onended = () => {
+        next.disconnect();
+        if (source === next) source = undefined;
+      };
+      source = next;
+      next.start();
+    },
+    stop,
+    isPlaying: () => source !== undefined && uiAudio.state === "running",
+    setVolume(volume) { gain.gain.value = volume; },
+    getLength: () => buffer.duration
+  };
+}
 
 window.mtmHost = {
   now: () => Math.floor(performance.now()),
@@ -114,6 +170,7 @@ window.mtmHost = {
   hasSound: path => sounds.has(path),
   newSound(path) {
     if (!sounds.has(path)) return undefined;
+    if (decodedSounds.has(path)) return makeUiPlayer(decodedSounds.get(path));
     const audio = new Audio(path + ".wav");
     audio.preload = "auto";
     let playback = 0;
@@ -259,6 +316,7 @@ async function boot() {
       images.set(path, image);
     } else if (filename.endsWith(".wav")) sounds.add("assets/" + filename.slice(0, -4));
   }
+  await preloadUiSounds();
   fengari.load(compat + "\n" + game.replace(/^import\s+"[^"]+"\s*$/gm, "") + "\nmtmStart()", "Minutes to Midnight")();
   status.textContent = "";
 }
