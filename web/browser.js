@@ -178,7 +178,7 @@ document.addEventListener("keydown", event => {
 canvas.addEventListener("wheel", event => { event.preventDefault(); crank += Math.sign(event.deltaY) * 36; }, { passive: false });
 
 async function fetchFile(path) {
-  const response = await fetch(path);
+  const response = await fetch(path, { cache: "no-cache" });
   if (!response.ok) throw new Error("Could not load " + path);
   return response;
 }
