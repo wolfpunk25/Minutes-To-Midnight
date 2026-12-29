@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minutes to Midnight</title>
-<link rel="stylesheet" href="web/style.css?v=3">
+<link rel="stylesheet" href="web/style.css?v=4">
 <main>
   <h1>Minutes to Midnight</h1>
   <nav aria-label="Playtest">
@@ -13,6 +13,7 @@
   <section id="play" aria-label="Game">
     <canvas id="game" width="400" height="240" aria-label="Minutes to Midnight game display"></canvas>
     <p id="status" role="status">Loading game…</p>
+    <button id="enable-audio" type="button" hidden>Tap to enable audio</button>
     <div class="controls" aria-label="Game controls">
       <div class="dpad">
         <button data-key="up" aria-label="Up">↑</button>
@@ -27,7 +28,7 @@
         <div class="crank-ring" aria-hidden="true"></div>
         <span aria-hidden="true">CRANK</span>
       </div>
-      <p id="crank-help">Drag around the ring to turn the crank. On a keyboard, use [ and ].</p>
+      <p id="crank-help"><span>Drag around the ring.</span> <span>Keyboard: [ or ]</span></p>
     </div>
     <p class="help">Use the direction pad to choose, A to select, and B to go back or open Options. Use the wheel to scroll text or turn a dial. Saves stay in this browser.</p>
   </section>
@@ -48,4 +49,4 @@
   </section>
 </main>
 <script defer src="web/vendor/fengari-web.js"></script>
-<script defer src="web/browser.js?v=3"></script>
+<script defer src="web/browser.js?v=4"></script>

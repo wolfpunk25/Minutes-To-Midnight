@@ -5,7 +5,7 @@ local gfx = {
     image = {}, sprite = {}
 }
 kTextAlignment = { left = 0, center = 1, right = 2 }
-playdate = { graphics = gfx, isSimulator = false, display = {}, file = {}, datastore = {}, timer = {}, sound = { fileplayer = {} } }
+playdate = { graphics = gfx, isSimulator = false, isBrowser = true, display = {}, file = {}, datastore = {}, timer = {}, sound = { fileplayer = {} } }
 
 function gfx.clear() host:clear() end
 function gfx.getSystemFont() return {} end

@@ -3,6 +3,8 @@
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d", { alpha: false });
 const status = document.querySelector("#status");
+const audioButton = document.querySelector("#enable-audio");
+const blockedLoops = new Map();
 const images = new Map();
 const sounds = new Set();
 const colors = ["#171713", "#f3efe3"];
@@ -49,6 +51,13 @@ function report(error) {
   console.error(error);
   status.textContent = "The game stopped: " + (error.message || String(error));
 }
+
+function retryAudio() {
+  if (suspended) return;
+  for (const retry of [...blockedLoops.values()]) retry();
+}
+document.addEventListener("click", retryAudio, true);
+document.addEventListener("keydown", retryAudio, true);
 
 window.mtmHost = {
   now: () => Math.floor(performance.now()),
@@ -107,9 +116,32 @@ window.mtmHost = {
     if (!sounds.has(path)) return undefined;
     const audio = new Audio(path + ".wav");
     audio.preload = "auto";
+    let playback = 0;
+    function attempt(id) {
+      audio.play().then(() => {
+        if (id !== playback) return;
+        blockedLoops.delete(audio);
+        audioButton.hidden = blockedLoops.size === 0;
+      }).catch(error => {
+        if (id === playback && audio.loop && error.name === "NotAllowedError") {
+          blockedLoops.set(audio, () => attempt(id));
+          audioButton.hidden = false;
+        }
+      });
+    }
     return {
-      play(count) { audio.currentTime = 0; audio.loop = count === 0; audio.play().catch(() => {}); },
-      stop() { audio.pause(); audio.currentTime = 0; },
+      play(count) {
+        audio.currentTime = 0;
+        audio.loop = count === 0;
+        attempt(++playback);
+      },
+      stop() {
+        playback++;
+        blockedLoops.delete(audio);
+        audioButton.hidden = blockedLoops.size === 0;
+        audio.pause();
+        audio.currentTime = 0;
+      },
       isPlaying: () => !audio.paused && !audio.ended,
       setVolume(volume) { audio.volume = volume; },
       getLength: () => Number.isFinite(audio.duration) ? audio.duration : 0

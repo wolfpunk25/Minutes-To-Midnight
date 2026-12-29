@@ -12,6 +12,7 @@ button[aria-pressed="true"], .actions button { color: #17140f; background: #e6c3
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #ffdf83; outline-offset: 3px; }
 canvas { display: block; width: 100%; height: auto; background: #e8e3d4; border: 1px solid #797363; }
 #status:empty { display: none; }
+#enable-audio { margin-top: 8px; }
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
 .dpad { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 4px; }
 .dpad button:first-child { grid-column: 2; }
@@ -20,7 +21,8 @@ canvas { display: block; width: 100%; height: auto; background: #e8e3d4; border:
 .actions button { min-width: 50px; min-height: 50px; border-radius: 50%; font-weight: 700; }
 .controls button { touch-action: manipulation; user-select: none; }
 .crank { display: flex; align-items: center; gap: 16px; }
-.crank p { color: #c9c0ab; max-width: 24ch; margin: 0; }
+.crank p { color: #c9c0ab; font-size: .875rem; line-height: 1.4; margin: 0; }
+.crank p span { display: block; }
 #crank-wheel {
   position: relative; display: grid; place-items: center; flex: 0 0 120px;
   width: 120px; height: 120px; border-radius: 50%; touch-action: none;

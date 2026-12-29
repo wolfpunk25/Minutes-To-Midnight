@@ -734,7 +734,7 @@ local function drawSimpleMenu(title, options, selectedIndex, coords, params)
     local optionSpacing = coords.optionSpacing or 20
 
     -- Only draw background if there's a title or we're in pause menu
-    if (title and title ~= "") or gameState == "pause" then
+    if params.background ~= false and ((title and title ~= "") or gameState == "pause") then
         -- Calculate the actual width needed for the menu
         local maxWidth = 0
         
@@ -1963,9 +1963,10 @@ function playdate.update()
         })
     elseif gameState == "pause" then
         selectedPauseOption = clamp(selectedPauseOption, 1, #getPauseMenuOptions())
+        local menuX = playdate.isBrowser and 18 or 40
         drawSimpleMenu("OPTIONS", getPauseMenuOptions(), selectedPauseOption, {
-            titleX = 40, titleY = 40, optionX = 40, optionStartY = 80, optionSpacing = LINE_HEIGHT
-        })
+            titleX = menuX, titleY = 40, optionX = menuX, optionStartY = 80, optionSpacing = LINE_HEIGHT
+        }, { background = not playdate.isBrowser })
     elseif gameState == "scoreboard" then
         drawScoreboardScreen()
     elseif gameState == "inventoryView" then
