@@ -155,27 +155,58 @@ function press(key) {
 }
 document.addEventListener("visibilitychange", syncPause);
 document.querySelectorAll("[data-key]").forEach(button => button.addEventListener("click", () => press(button.dataset.key)));
-document.querySelectorAll("[data-turn]").forEach(button => {
-  const turn = () => { if (!suspended) crank += Number(button.dataset.turn); };
-  let held;
-  const release = () => { clearInterval(held); held = undefined; };
-  button.addEventListener("pointerdown", event => {
-    button.setPointerCapture(event.pointerId);
-    release();
-    turn();
-    held = setInterval(turn, 135);
+const wheel = document.querySelector("#crank-wheel");
+const ring = wheel.querySelector(".crank-ring");
+let pointerId = null, lastAngle = null, wheelAngle = 0;
+function rotateCrank(degrees) {
+  if (suspended) return;
+  crank += degrees;
+  wheelAngle = (wheelAngle + degrees) % 360;
+  ring.style.transform = "rotate(" + wheelAngle + "deg)";
+}
+function pointerAngle(event) {
+  const bounds = wheel.getBoundingClientRect();
+  const dx = event.clientX - bounds.left - bounds.width / 2;
+  const dy = event.clientY - bounds.top - bounds.height / 2;
+  return Math.hypot(dx, dy) < bounds.width * 0.2 ? null : Math.atan2(dy, dx) * 180 / Math.PI;
+}
+wheel.addEventListener("pointerdown", event => {
+  if (pointerId !== null || event.button !== 0) return;
+  lastAngle = pointerAngle(event);
+  if (lastAngle === null) return;
+  pointerId = event.pointerId;
+  wheel.setPointerCapture(pointerId);
+  wheel.setAttribute("data-turning", "");
+});
+wheel.addEventListener("pointermove", event => {
+  if (event.pointerId !== pointerId) return;
+  const angle = pointerAngle(event);
+  if (angle !== null && lastAngle !== null) rotateCrank((angle - lastAngle + 540) % 360 - 180);
+  lastAngle = angle;
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  wheel.addEventListener(type, event => {
+    if (event.pointerId !== pointerId) return;
+    pointerId = lastAngle = null;
+    wheel.removeAttribute("data-turning");
   });
-  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(event, release);
-  button.addEventListener("click", event => { if (event.detail === 0) turn(); });
+}
+wheel.addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  event.stopPropagation();
+  rotateCrank(event.key === "ArrowRight" ? 36 : -36);
 });
 document.addEventListener("keydown", event => {
-  if (suspended || event.target.closest("input, textarea, button, a")) return;
+  if (suspended || event.target.closest("input, textarea, select")) return;
   const key = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
     a: "a", b: "b", Enter: "a", Escape: "b" }[event.key];
-  if (key) { event.preventDefault(); if (!event.repeat) press(key); }
-  if (event.key === "[" || event.key === "]") { event.preventDefault(); crank += event.key === "]" ? 36 : -36; }
+  if (key && !(event.key === "Enter" && event.target.closest("button, a"))) {
+    event.preventDefault();
+    if (!event.repeat) press(key);
+  }
+  if (event.key === "[" || event.key === "]") { event.preventDefault(); rotateCrank(event.key === "]" ? 36 : -36); }
 });
-canvas.addEventListener("wheel", event => { event.preventDefault(); crank += Math.sign(event.deltaY) * 36; }, { passive: false });
 
 async function fetchFile(path) {
   const response = await fetch(path, { cache: "no-cache" });
@@ -200,37 +231,77 @@ async function boot() {
   status.textContent = "";
 }
 
-const repo = "https://github.com/wolfpunk25/Minutes-To-Midnight";
+const feedbackEndpoint = "https://minutes-to-midnight-playtest-feedback.fangrock.chatgpt.site/feedback";
 const feedbackStatus = document.querySelector("#feedback-status");
 const feedbackList = document.querySelector("#feedback-list");
-async function refreshFeedback() {
-  feedbackStatus.textContent = "Loading public feedback…";
-  try {
-    const response = await fetch("https://api.github.com/repos/wolfpunk25/Minutes-To-Midnight/issues?state=all&per_page=100");
-    if (!response.ok) throw new Error("GitHub request failed");
-    const issues = (await response.json()).filter(issue => !issue.pull_request && issue.title.startsWith("[Playtest] "));
-    feedbackList.replaceChildren(...issues.map(issue => {
-      const article = document.createElement("article");
-      const heading = document.createElement("a");
-      heading.href = repo + "/issues/" + Number(issue.number);
-      heading.textContent = issue.title.slice(11);
-      const body = document.createElement("p");
-      body.textContent = issue.body || "";
-      article.append(heading, body);
-      return article;
-    }));
-    feedbackStatus.textContent = issues.length ? "" : "No playtest feedback yet.";
-  } catch { feedbackStatus.textContent = "Feedback is unavailable here right now. You can read it on GitHub."; }
+const feedbackForm = document.querySelector("#feedback-form");
+const loadEarlier = document.querySelector("#earlier-feedback");
+let feedbackCursor = null;
+let feedbackRequest = 0;
+
+function renderFeedback(entry) {
+  const article = document.createElement("article");
+  const heading = document.createElement("strong");
+  heading.textContent = entry.name;
+  const body = document.createElement("p");
+  body.textContent = entry.message;
+  article.append(heading, body);
+  return article;
 }
-document.querySelector("#refresh-feedback").addEventListener("click", refreshFeedback);
-document.querySelector("#feedback-form").addEventListener("submit", event => {
+
+async function readFeedback(cursor = null) {
+  const request = ++feedbackRequest;
+  feedbackStatus.textContent = "Loading public feedback…";
+  loadEarlier.disabled = true;
+  try {
+    const url = new URL(feedbackEndpoint);
+    if (cursor !== null) url.searchParams.set("before", cursor);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Could not load feedback.");
+    const data = await response.json();
+    if (request !== feedbackRequest) return;
+    const entries = data.entries.map(renderFeedback);
+    if (cursor === null) feedbackList.replaceChildren(...entries);
+    else feedbackList.append(...entries);
+    feedbackCursor = data.next;
+    loadEarlier.hidden = feedbackCursor === null;
+    feedbackStatus.textContent = feedbackList.childElementCount ? "" : "No playtest feedback yet.";
+  } catch {
+    if (request === feedbackRequest) feedbackStatus.textContent = "Could not load feedback. Try refreshing.";
+  } finally {
+    if (request === feedbackRequest) loadEarlier.disabled = false;
+  }
+}
+
+document.querySelector("#refresh-feedback").addEventListener("click", () => readFeedback());
+loadEarlier.addEventListener("click", () => {
+  if (feedbackCursor !== null) readFeedback(feedbackCursor);
+});
+feedbackForm.addEventListener("submit", async event => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
+  const data = new FormData(feedbackForm);
   const name = data.get("name").trim(), feedback = data.get("feedback").trim();
   if (!name || !feedback) { feedbackStatus.textContent = "Enter your name and feedback first."; return; }
-  const params = new URLSearchParams({ title: "[Playtest] " + name, body: feedback });
-  window.open(repo + "/issues/new?" + params, "_blank", "noopener,noreferrer");
-  feedbackStatus.textContent = "Review and post your feedback in the new GitHub tab, then come back and tap Refresh feedback.";
+  const submit = feedbackForm.querySelector("button[type=submit]");
+  submit.disabled = true;
+  feedbackRequest++;
+  feedbackStatus.textContent = "Posting feedback…";
+  try {
+    const response = await fetch(feedbackEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, feedback, website: data.get("website") })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not post feedback. Try again.");
+    feedbackForm.elements.feedback.value = "";
+    await readFeedback();
+    feedbackStatus.textContent = "Your feedback was posted publicly.";
+  } catch (error) {
+    feedbackStatus.textContent = error.message || "Could not post feedback. Try again.";
+  } finally {
+    submit.disabled = false;
+  }
 });
 for (const id of ["play", "feedback"]) {
   document.querySelector("#" + id + "-tab").addEventListener("click", () => {
@@ -239,7 +310,7 @@ for (const id of ["play", "feedback"]) {
       document.querySelector("#" + panel + "-tab").setAttribute("aria-pressed", String(panel === id));
     }
     syncPause();
-    if (id === "feedback") refreshFeedback();
+    if (id === "feedback") readFeedback();
   });
 }
 boot().catch(report);

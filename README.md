@@ -4,9 +4,9 @@ A timed castle escape for Playdate. `main.lua`, `pdxinfo`, `card.png`, and `asse
 
 ## Browser playtest
 
-Open the GitHub Pages project site. Use the touch direction pad, A and B, and hold the crank buttons for continuous movement. Desktop players can also use arrow keys, A/B, and the bracket keys. Saves are local to the browser. Catalog scoreboards are available on Playdate builds; the browser does not submit scores.
+Open the GitHub Pages project site. Use the touch direction pad, A and B, and drag around the crank wheel. Desktop players can also use arrow keys, A/B, and the bracket keys. Saves are local to the browser. Catalog scoreboards are available on Playdate builds; the browser does not submit scores.
 
-The Feedback tab shows public GitHub playtest issues. Testers may enter a nickname and feedback and then review and post the issue on GitHub. Posting requires a GitHub account.
+Testers can post a name or nickname and feedback directly from the Feedback tab. Posts are public and saved in a shared Sites database. The database schema and Worker source are in `web/feedback-schema.sql` and `web/feedback-worker.mjs`.
 
 ## Sync from the Mac
 

@@ -1,5 +1,6 @@
 :root { color-scheme: dark; font: 100%/1.5 system-ui, sans-serif; background: #12110f; color: #f4ebd9; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 main { width: min(100%, 650px); margin: auto; padding: 12px max(10px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-bottom)); }
 h1 { font: 700 clamp(1.45rem, 6vw, 2.2rem)/1.15 Georgia, serif; margin: 0 0 10px; }
@@ -15,10 +16,25 @@ canvas { display: block; width: 100%; height: auto; background: #e8e3d4; border:
 .dpad { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 4px; }
 .dpad button:first-child { grid-column: 2; }
 .dpad button:nth-child(2) { grid-column: 1; }
-.actions, .crank { display: flex; gap: 8px; }
+.actions { display: flex; gap: 8px; }
 .actions button { min-width: 50px; min-height: 50px; border-radius: 50%; font-weight: 700; }
-.controls button, .crank button { touch-action: manipulation; user-select: none; }
-.crank button { flex: 1; }
+.controls button { touch-action: manipulation; user-select: none; }
+.crank { display: flex; align-items: center; gap: 16px; }
+.crank p { color: #c9c0ab; max-width: 24ch; margin: 0; }
+#crank-wheel {
+  position: relative; display: grid; place-items: center; flex: 0 0 120px;
+  width: 120px; height: 120px; border-radius: 50%; touch-action: none;
+  user-select: none; cursor: grab; color: #e6c36e; font-size: .875rem;
+  font-weight: 700; letter-spacing: .08em; background: #211e18;
+}
+#crank-wheel:focus-visible { outline: 2px solid #ffdf83; outline-offset: 3px; }
+#crank-wheel[data-turning] { cursor: grabbing; }
+.crank-ring {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid #9a8f73;
+  background: repeating-conic-gradient(from -2deg, #9a8f73 0deg 3deg, #312c22 3deg 30deg);
+  mask-image: radial-gradient(circle, transparent 53%, black 55%);
+  pointer-events: none;
+}
 .help { color: #c9c0ab; margin: 8px 0 0; }
 label { display: grid; gap: 5px; margin: 12px 0; }
 input, textarea { width: 100%; padding: 10px; background: #1c1b17; color: inherit; border: 1px solid #797363; border-radius: 6px; }

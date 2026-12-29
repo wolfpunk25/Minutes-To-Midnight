@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minutes to Midnight</title>
-<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="web/style.css?v=3">
 <main>
   <h1>Minutes to Midnight</h1>
   <nav aria-label="Playtest">
@@ -22,26 +22,30 @@
       </div>
       <div class="actions"><button data-key="b">B</button><button data-key="a">A</button></div>
     </div>
-    <div class="crank">
-      <button data-turn="-36">Crank −</button>
-      <button data-turn="36">Crank +</button>
+    <div class="crank" aria-label="Crank control">
+      <div id="crank-wheel" tabindex="0" role="group" aria-label="Crank wheel" aria-describedby="crank-help">
+        <div class="crank-ring" aria-hidden="true"></div>
+        <span aria-hidden="true">CRANK</span>
+      </div>
+      <p id="crank-help">Drag around the ring to turn the crank. On a keyboard, use [ and ].</p>
     </div>
-    <p class="help">Use the direction pad to choose, A to select, and B to go back or open Options. Hold a crank button to scroll text or turn a dial. Saves stay in this browser.</p>
+    <p class="help">Use the direction pad to choose, A to select, and B to go back or open Options. Use the wheel to scroll text or turn a dial. Saves stay in this browser.</p>
   </section>
   <section id="feedback" aria-label="Feedback" hidden>
     <h2>Playtest feedback</h2>
-    <p>Feedback is public. Use a nickname if you prefer. GitHub sign-in is required to post.</p>
+    <p>Anyone visiting the playtest can read your post. Use a nickname if you prefer, and leave out private details.</p>
     <form id="feedback-form">
       <label>Name <input name="name" required maxlength="60" autocomplete="nickname"></label>
       <label>Feedback <textarea name="feedback" required maxlength="2500" rows="5"></textarea></label>
-      <button type="submit">Continue to GitHub</button>
+      <label hidden>Leave blank <input name="website" tabindex="-1" autocomplete="off"></label>
+      <button type="submit">Post feedback</button>
     </form>
     <h2>What testers are saying</h2>
     <button id="refresh-feedback" type="button">Refresh feedback</button>
     <p id="feedback-status" role="status"></p>
     <div id="feedback-list"></div>
-    <p><a href="https://github.com/wolfpunk25/Minutes-To-Midnight/issues?q=is%3Aissue+%22%5BPlaytest%5D%22">View on GitHub</a></p>
+    <button id="earlier-feedback" type="button" hidden>Load earlier feedback</button>
   </section>
 </main>
 <script defer src="web/vendor/fengari-web.js"></script>
-<script defer src="web/browser.js?v=2"></script>
+<script defer src="web/browser.js?v=3"></script>
